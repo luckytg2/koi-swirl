@@ -1,0 +1,31 @@
+ok   the first pad waits for a new player 
+ok   a paused pond stands still 
+ok   and carries on 
+ok   every hop can be made hops: []
+ok   a careful player gets far middle: 61 hops
+ok   dragons, lotus and seasons appear 
+    steady player: middle result 59 hops, score 144
+    average player: middle result 46 hops, score 105
+    shaky player: middle result 38 hops, score 91
+ok   a miss ends the swim 
+ok   and offers a new one after a moment 
+ok   a new swim starts clean 
+19:23:45 building KoiSwirlWatch Debug
+19:24:38 == build KoiSwirlWatch Debug generic/platform=watchOS Simulator : exit 0
+2026-12-25 19:24:37.861 appintentsmetadataprocessor[2075:10037] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+19:26:07 == watch-small: Apple Watch SE 3 (40mm), com.apple.CoreSimulator.SimRuntime.watchOS-26-5, started: 0
+com.luckytg2.koiswirl.watchkitapp: 3497
+19:26:43 picture watch-small-1-title
+19:26:52 picture watch-small-2-play
+19:26:58 picture watch-small-3-play
+19:27:03 picture watch-small-4-play
+19:27:22 picture watch-small-koi
+19:27:42 picture watch-small-lose
+19:28:49 == watch-big: Apple Watch Ultra 3 (49mm), com.apple.CoreSimulator.SimRuntime.watchOS-26-5, started: 0
+com.luckytg2.koiswirl.watchkitapp: 7323
+19:29:35 picture watch-big-1-title
+19:29:43 picture watch-big-2-play
+19:30:08 picture watch-big-3-play
+19:30:14 picture watch-big-4-play
+19:30:32 picture watch-big-koi
+19:30:54 picture watch-big-lose
