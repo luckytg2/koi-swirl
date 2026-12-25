@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [watch]
+        part: [iphone, ipad, watch]
     runs-on: macos-26
     timeout-minutes: 35
     steps:
