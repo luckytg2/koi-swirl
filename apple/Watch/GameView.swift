@@ -54,26 +54,34 @@ struct GameView: View {
         lastTick = now
         #if DEBUG
         Demo.play(pond)
+        if Demo.mode == "koi", pond.time > 1.5 { choosing = true }
         #endif
     }
     private func start() { feedback.wake(); lastTick = nil; newBest = false; pond.start() }
 
     // MARK: What lies over the pond
 
+    /// The score sits in the top left corner, on one line with the clock, so that it never covers the next pad.
     private var scoreboard: some View {
-        VStack(spacing: 3) {
-            Text("\(pond.score)")
-                .font(.system(size: 30, weight: .heavy, design: .rounded)).monospacedDigit()
-            Capsule().fill(.black.opacity(0.4)).frame(width: 60, height: 6)
-                .overlay(alignment: .leading) {
-                    Capsule().fill(pond.dragon > 0 ? Color(hex: 0xffd34d) : Color(hex: 0x7fe3ff))
-                        .frame(width: 60 * pond.dragonShare, height: 6)
+        GeometryReader { place in
+            VStack(alignment: .leading, spacing: 3) {
+                Text("\(pond.score)")
+                    .font(.system(size: 25, weight: .heavy, design: .rounded)).monospacedDigit()
+                    .frame(height: max(26, place.safeAreaInsets.top), alignment: .bottomLeading)
+                Capsule().fill(.black.opacity(0.4)).frame(width: 52, height: 6)
+                    .overlay(alignment: .leading) {
+                        Capsule().fill(pond.dragon > 0 ? Color(hex: 0xffd34d) : Color(hex: 0x7fe3ff))
+                            .frame(width: 52 * pond.dragonShare, height: 6)
+                    }
+                    .accessibilityHidden(true)
+                Spacer()
+                if pond.hops == 0 && !pond.flying {
+                    Text("Tap when the dots turn gold").font(.system(size: 14, weight: .bold, design: .rounded))
+                        .multilineTextAlignment(.center).frame(maxWidth: .infinity).padding(.bottom, 14)
                 }
-            Spacer()
-            if pond.hops == 0 && !pond.flying {
-                Text("Tap when the dots turn gold").font(.system(size: 14, weight: .bold, design: .rounded))
-                    .multilineTextAlignment(.center)
             }
+            .padding(.horizontal, 14)
+            .ignoresSafeArea()
         }
         .shadow(color: .black.opacity(0.6), radius: 2, y: 1)
         .allowsHitTesting(false)
@@ -188,12 +196,13 @@ struct KoiPicker: View {
 #if DEBUG
 /// Lets the simulator play by itself, so that pictures of a real swim can be taken. Not in the finished app.
 enum Demo {
-    private static let mode = ProcessInfo.processInfo.environment["KOI_DEMO"]
+    static let mode = ProcessInfo.processInfo.environment["KOI_DEMO"]
     private static var wait = 0
     static func play(_ pond: Pond) {
-        guard mode != nil else { return }
-        if pond.mode == .title, pond.time > 1.5, mode == "play" { pond.start() }
-        if pond.mode == .play, pond.wouldCatch() != nil { wait += 1; if wait > 3 { wait = 0; pond.tap() } }
+        guard mode == "play" || mode == "lose" else { return }
+        if pond.mode == .title, pond.time > 1.5 { pond.start() }
+        if mode == "lose", pond.hops > 2 { if pond.wouldCatch() == nil { pond.tap() } }
+        else if pond.mode == .play, pond.wouldCatch() != nil { wait += 1; if wait > 3 { wait = 0; pond.tap() } }
     }
 }
 #endif

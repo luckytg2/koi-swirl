@@ -14,7 +14,7 @@ make() { # name, device type, platform: creates and starts a simulator, prints i
   local rt id; rt=$(xcrun simctl list runtimes -j | python3 -c "import json,sys;r=[x for x in json.load(sys.stdin)['runtimes'] if x['platform']=='$3' and x['isAvailable']];print(r[-1]['identifier'])")
   id=$(xcrun simctl create "$1" "$2" "$rt"); t 420 xcrun simctl bootstatus "$id" -b >/dev/null 2>&1; note "== $1: $2, $rt, started: $?"; echo "$id"; }
 shot() { t 60 xcrun simctl io "$1" screenshot --type=jpeg "$out/$2.jpg" >/dev/null 2>&1 && note "picture $2" || note "no picture $2"; }
-xcrun simctl list devicetypes | grep -E "iPhone 17|iPad (Pro|mini)|Watch (Series 11|Ultra|SE)" >> "$log"
+[ "$part" = watch ] || xcrun simctl list devicetypes | grep -E "iPhone 17|iPad (Pro|mini)" >> "$log"
 
 PLAY='setTimeout(()=>{closePanel(true);start(null);let n=0;setInterval(()=>{if(G.mode==="play"&&wouldCatch()&&++n%4===0)leave()},30)},6000);"ok"'
 LEVELS='setTimeout(()=>{openPanel("levelPanel")},6000);"ok"'
@@ -33,11 +33,10 @@ iphone)
   ls -d "$dd"/Build/Products/Debug-iphonesimulator/KoiSwirl.app/{Web,Watch/*} >> "$log" 2>&1
   id=$(make phone "iPhone 17 Pro" iOS); try_ios "$id" iphone
   # The same once more, held sideways.
-  build KoiSwirl Debug "generic/platform=iOS Simulator" INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone=UIInterfaceOrientationLandscapeRight && try_ios "$id" iphone-wide ;;
-ipad)
+  build KoiSwirl Debug "generic/platform=iOS Simulator" INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone=UIInterfaceOrientationLandscapeRight && try_ios "$id" iphone-wide
   # The finished version, for real devices (without a signature: that needs an Apple account).
-  build KoiSwirl Release "generic/platform=iOS"
-  du -sh "$dd/Build/Products/Release-iphoneos/KoiSwirl.app" >> "$log" 2>&1
+  build KoiSwirl Release "generic/platform=iOS"; du -sh "$dd/Build/Products/Release-iphoneos/KoiSwirl.app" >> "$log" 2>&1 ;;
+ipad)
   build KoiSwirl Debug "generic/platform=iOS Simulator" || exit 1
   id=$(make pad "iPad Pro 13-inch (M5)" iOS); try_ios "$id" ipad ;;
 watch)
@@ -47,7 +46,11 @@ watch)
     t 180 xcrun simctl install "$id" "$dd/Build/Products/Debug-watchsimulator/KoiSwirlWatch.app"
     t 120 xcrun simctl launch "$id" $app.watchkitapp >> "$log"; sleep 10; shot "$id" "$n-1-title"; t 60 xcrun simctl terminate "$id" $app.watchkitapp
     SIMCTL_CHILD_KOI_DEMO=play t 120 xcrun simctl launch "$id" $app.watchkitapp >/dev/null
-    for i in 2 3 4 5; do sleep 6; shot "$id" "$n-$i-play"; done
+    for i in 2 3 4; do sleep 5; shot "$id" "$n-$i-play"; done
+    for m in koi lose; do
+      t 60 xcrun simctl terminate "$id" $app.watchkitapp
+      SIMCTL_CHILD_KOI_DEMO=$m t 120 xcrun simctl launch "$id" $app.watchkitapp >/dev/null; sleep 16; shot "$id" "$n-$m"
+    done
     t 60 xcrun simctl shutdown "$id"
   done ;;
 esac
