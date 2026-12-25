@@ -13,8 +13,8 @@
   #hint{bottom:max(14px,env(safe-area-inset-bottom))}
 }
 @media(max-height:480px) and (max-width:559px){#hint{bottom:100px}}
-/* On an iPad the menus would otherwise look lost on the big screen. */
-@media(min-width:700px) and (min-height:700px){
+/* On an iPad the menus would otherwise look lost on the big screen. (The game itself enlarges the very biggest windows.) */
+@media(min-width:700px) and (min-height:700px) and (max-width:1199px),(min-width:700px) and (min-height:700px) and (max-height:899px){
   .row{max-width:520px}.tile{min-height:78px;font-size:16px}.tile .ic{width:32px;height:32px}
   .list{max-width:560px}.line b{font-size:22px}.line small,.note{font-size:16px}
   #hud{transform:translateX(-50%) scale(1.2);transform-origin:top center}

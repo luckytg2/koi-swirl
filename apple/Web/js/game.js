@@ -269,6 +269,7 @@ function land(p, dist) {
   koi.w = Math.abs(cross); koi.vr = koi.vx * rx + koi.vy * ry;
   koi.a = Math.atan2(ry, rx); koi.r = dist; koi.flying = false;
   G.cur = p; p.bob = 1; G.runHops++;
+  placeKoi();                                              // heading back to length 1 at once, so a tap in the same instant leaps at the normal speed
   G.combo = smooth ? G.combo + 1 : 0;
   save.combo = Math.max(save.combo, G.combo);
   const bonus = Math.min(G.combo, 3);
