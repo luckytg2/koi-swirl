@@ -162,7 +162,7 @@ h3{margin:8px 0 -2px;font-weight:400;font-size:19px;text-align:left;color:#ffe9a
 .switch span{min-width:58px;padding:3px 10px;border-radius:16px;background:#ffd34d;color:#4a1c05;font-size:18px}
 .switch[aria-pressed=false] span{background:#3c5560;color:#dfe9ee}
 
-@media(max-height:480px){
+@media(max-height:480px),(max-height:600px) and (min-aspect-ratio:4/3){
   .screen{padding-top:22px}
   #message{margin:4px 0 8px;font-size:17px}
   #logo{display:none}#medal{width:56px;height:56px;margin:-4px 0 0}
@@ -188,9 +188,12 @@ h3{margin:8px 0 -2px;font-weight:400;font-size:19px;text-align:left;color:#ffe9a
   .back{min-height:48px;margin-top:2px}
 }
 @media(max-height:480px) and (max-width:559px){#hint{left:16px;right:16px;bottom:100px}}
-@media(max-height:480px) and (min-width:560px){
+@media(max-height:480px) and (min-width:560px),(max-height:600px) and (min-aspect-ratio:4/3){
   .list{grid-template-columns:1fr 1fr;max-width:760px}
   #levelList{grid-template-columns:1fr}
   #koiGrid{grid-template-columns:repeat(4,minmax(0,1fr));max-width:760px}
 }
+/* Large desktop windows and fullscreen: everything on top of the pond grows with the screen. */
+@media(min-width:1200px) and (min-height:900px){#hud,#banner,#hint,#ability,#toast,.screen{zoom:1.35}}
+@media(min-width:1800px) and (min-height:1300px){#hud,#banner,#hint,#ability,#toast,.screen{zoom:1.7}}
 @media(prefers-reduced-motion:reduce){#banner,#pearl i{transition:none}.screen,#medal,#score.pop,#toast,#combo,.prize.pop{animation:none}}
