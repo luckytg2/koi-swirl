@@ -2,7 +2,7 @@
 
 A one-tap game. Your koi circles a lily pad. Tap to let it swim off and catch the next one.
 
-Play an endless swim or five levels with three stars each. Collect lotus, finish daily missions, buy eight koi with special abilities, and upgrade them in the shop.
+Play an endless swim or 50 levels in five ponds, with three stars each. Collect lotus, finish daily missions, buy eight koi with special abilities, and upgrade them in the shop.
 
 ## Play
 

@@ -7,7 +7,7 @@ const yt = typeof ytgame !== 'undefined' && ytgame.IN_PLAYABLES_ENV ? ytgame : n
 // What is remembered between visits: one record for the whole game. Older saves had fewer fields;
 // anything missing keeps the starting value here, so an update never wipes progress.
 const save = {
-  v: 4,
+  v: 5,
   best: 0, lotus: 0, dragons: 0, combo: 0, season: 0, gates: 0,          // records and lifetime counts
   earned: 0, metres: 0, seconds: 0, swims: 0, levelsDone: 0, longest: 0, lotusCombo: 0, boss: 0, chests: 0,
   purse: 0,                                 // lotus to spend
@@ -55,7 +55,8 @@ const Platform = {
       save.cycle = count(data, 'cycle');
     }
     save.stars = LEVELS.map((_, i) => Math.max(save.stars[i] || 0, Math.min(3, count(data.stars, i))));
-    save.lvBest = LEVELS.map((_, i) => Math.max(save.lvBest[i] || 0, count(data.lvBest, i)));
+    // Version 5 has 50 levels in place of 5. Stars are kept; best scores of the old levels would not fit the new ones.
+    save.lvBest = LEVELS.map((_, i) => Math.max(save.lvBest[i] || 0, count(data, 'v') >= 5 ? count(data.lvBest, i) : 0));
     save.day = count(data, 'day'); save.streak = count(data, 'streak');
     if (Array.isArray(data.unlocked))
       for (const id of data.unlocked) if (KOI.some(k => k.id === id) && !save.unlocked.includes(id)) save.unlocked.push(id);

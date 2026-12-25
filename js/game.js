@@ -151,7 +151,7 @@ function newPond() {
     rings: [], drops: [], words: [], combo: 0, dragon: 0, tune: 0, cam: 0, hint: '', banner: '',
     shield: 0, magnet: 0, calm: 0, shake: 0, slowmo: 0, usedContinue: false, runHops: 0, runLotus: 0, paid: 0, count: {}, wonStars: 0, newStars: 0,
     abLeft: 0, abCool: 0, lotusCombo: 0, double: false, freeChance: false, logs: [], stones: [], boss: null, runPx: 0, runTime: 0, runMetres: 0, runSecs: 0 });
-  G.rnd = G.level ? seeded(1234 + G.levelIndex * 7919) : Math.random;
+  G.rnd = G.level ? seeded(1234 + G.levelIndex * 7919 + G.level.layout * 104729) : Math.random;
   if (G.level) G.nextGate = Infinity;
   koi.kind = koiById(save.koi);
   G.pearls = Math.round(pearlsNeeded() * .12 * level('warm'));
@@ -779,12 +779,14 @@ function draw() {
   }
   for (const gate of G.gates) if (seen(gate)) drawGate(g, gate.y, 150, still ? 0 : G.time);
   const boss = G.boss;
-  if (boss) {                                              // the guardian, drawn larger than the koi's own dragon
+  const drawGuardian = () => {                             // the guardian, drawn larger than the koi's own dragon
     const big = 1.45, pts = spine(boss.body.map(p => ({ x: p.x / big, y: p.y / big })), DRAGON_LEN, G.time, .012);
     g.save(); g.scale(big, big);
     drawDragon(g, pts, G.time, boss.hurt > 0 && Math.sin(G.time * 50) > 0 ? .45 : boss.calm ? .7 : 1, GUARDIAN_SKIN);
     g.restore();
-  }
+  };
+  const dark = G.level && G.level.dark;
+  if (boss && !dark) drawGuardian();
   for (const d of G.drops) { g.fillStyle = d.color || '#eafcff'; g.globalAlpha = 1 - d.t / d.life; disc(g, d.x, d.y, (d.size || 2.6) * (1 - d.t / d.life) + .6); g.fill(); }
   g.textAlign = 'center'; g.font = '24px Lilita, Arial, sans-serif'; g.lineJoin = 'round';
   for (const f of G.words) {
@@ -794,10 +796,13 @@ function draw() {
     g.lineWidth = 6; g.strokeStyle = '#123f46'; g.strokeText(f.text, x, y); g.fillStyle = '#ffe99a'; g.fillText(f.text, x, y);
   }
   g.globalAlpha = 1;
-  if (G.level && G.level.dark) {                           // a dark pond: only the water near the koi can be seen
+  if (dark) {                                              // a dark pond: only the water near the koi can be seen
     const shade = g.createRadialGradient(koi.x, koi.y, 70, koi.x, koi.y, 290);
     shade.addColorStop(0, 'rgba(3,8,24,0)'); shade.addColorStop(1, 'rgba(3,8,24,.94)');
     g.fillStyle = shade; g.fillRect(-hw - 10, topY - 10, hw * 2 + 20, vh + 20);
+    // The guardian and its pearls glow, so they show through the dark.
+    for (const p of G.pads) if (ahead(p) && p.bloom && p.bloom.pearl && !p.bloom.got) drawPearl(g, p.bloom.x, p.bloom.y + (still ? 0 : Math.sin(G.time * 2 + p.id) * 3), 11, G.time);
+    if (boss) drawGuardian();
   }
   drawSigns();
   return [hw, topY, bottom];

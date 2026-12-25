@@ -173,6 +173,8 @@ function claimLogin() {
 const goalText = ([kind, n]) => GOALS[kind](n);
 // How far along a star's goal is in this swim. counts: what has happened so far.
 const goalHave = ([kind], counts, score) => (kind === 'score' ? score : kind === 'clean' ? (counts.knock ? 0 : 1) : counts[kind] || 0);
+// The level to play next: the first open one that does not have its two stars yet.
+const nextLevel = () => { const i = LEVELS.findIndex((_, n) => (save.stars[n] || 0) < STARS_TO_UNLOCK); return i < 0 ? LEVELS.length - 1 : i; };
 const starGoals = lv => `2 stars: ${goalText(lv.two)}. 3 stars: ${goalText(lv.three)}.`;
 const goalMet = (goal, counts, score) => goalHave(goal, counts, score) >= goal[1];
 const starsFor = (lv, counts, score) => 1 + goalMet(lv.two, counts, score) + goalMet(lv.three, counts, score);

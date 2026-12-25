@@ -113,9 +113,9 @@ function showResults() {
     const more = i + 1 < LEVELS.length;
     if (more && !levelOpen(i + 1)) lines.push(`Earn ${STARS_TO_UNLOCK} stars here to open the next level`);
     Sound.play('tree0', { vol: .5 });
-    menu('won', `${lv.name} complete!`, lines.join('\n'), more && levelOpen(i + 1) ? 'Next level' : 'Play again');
+    menu('won', `Level ${i + 1} complete!`, lines.join('\n'), more && levelOpen(i + 1) ? 'Next level' : 'Play again');
   } else if (G.level) {
-    menu('results', G.level.name, `You reached pad ${G.cur.row} of ${G.level.pads}`, 'Try again');
+    menu('results', `Level ${G.levelIndex + 1}`, `${G.level.name}\nYou reached pad ${G.cur.row} of ${G.level.pads}`, 'Try again');
   } else {
     const record = G.score > G.bestBefore && G.score > 0, medal = medalFor(G.score);
     const lines = [record ? 'New best!' : `Best ${save.best}`];
@@ -132,8 +132,8 @@ function start(index = null) {
   G.mode = 'play'; newPond(); usePacks(); G.bestBefore = save.best; closePanel(true);
   $('menu').hidden = true; $('play').blur(); Sound.music.calm = false; showHud();
   if (G.level) {
-    say(G.level.name, 2.8);
-    if (save.taught) hint(G.level.current ? 'The current carries you sideways. Watch the streaks.' : starGoals(G.level), 6);
+    say(`Level ${index + 1}`, 2.8);
+    if (save.taught) hint(G.level.current && !save.stars[index] ? 'The current carries you sideways. Watch the streaks.' : starGoals(G.level), 6);
   }
 }
 // Carry on from the next pad, once per swim: for lotus, or free with an Extra life.
@@ -183,19 +183,34 @@ const indexIn = (list, b) => [...$(list).querySelectorAll('button')].indexOf(b);
 // Levels
 function fillLevels() {
   setText('levelNote', `Stars: ${totalStars()} of ${LEVELS.length * 3}. Earn ${STARS_TO_UNLOCK} stars in a level to open the next one.`);
-  $('levelList').replaceChildren(...LEVELS.map((lv, i) => {
-    const open = levelOpen(i), got = save.stars[i] || 0, b = el('button', 'lv' + (open ? '' : ' locked'));
-    b.setAttribute('aria-label', open ? `Level ${i + 1}, ${lv.name}, ${got} of 3 stars` : `Level ${i + 1}, ${lv.name}, locked`);
-    const stars = el('span', 'stars'), text = el('span', 'grow');
-    if (open) for (let s = 0; s < 3; s++) { const st = icon('Star'); if (s < got) st.classList.add('on'); stars.append(st); } else stars.append(icon('Lock'));
-    text.append(el('b', '', lv.name), el('small', '', `${lv.grade} · ${lv.pads} pads`),
-      el('small', '', open ? lv.about : `Earn ${STARS_TO_UNLOCK} stars in ${LEVELS[i - 1].name}`));
-    if (open) text.append(el('small', 'goals', starGoals(lv)));
-    const side = el('span', 'side'); side.append(stars, el('small', '', save.lvBest[i] ? `Best ${save.lvBest[i]}` : open ? `Prize ${lv.first}` : ''));
-    b.append(el('i', 'num', String(i + 1)), text, side);
-    b.addEventListener('click', () => { Sound.wake(); if (open) { Sound.play('pop1', { vol: .4 }); start(i); } else { Sound.play('knock', { vol: .4 }); toast(`Earn ${STARS_TO_UNLOCK} stars in ${LEVELS[i - 1].name} first`); } });
-    return b;
-  }));
+  const next = nextLevel(), parts = [];
+  PONDS.forEach((pond, w) => {
+    const from = w * LEVELS_PER_POND, stars = save.stars.slice(from, from + LEVELS_PER_POND).reduce((a, b) => a + (b || 0), 0);
+    const head = el('div', 'pond' + (levelOpen(from) ? '' : ' locked')), title = el('h3', '', pond.name), count = el('span', 'count', `${stars} of ${LEVELS_PER_POND * 3}`);
+    count.prepend(icon('Star'));
+    head.append(title, el('small', '', `${pond.grade} · ${pond.about}`), count);
+    const grid = el('div', 'lvgrid');
+    for (let i = from; i < from + LEVELS_PER_POND; i++) {
+      const lv = LEVELS[i], open = levelOpen(i), got = save.stars[i] || 0, b = el('button', 'lv' + (open ? '' : ' locked') + (i === next ? ' next' : '') + (lv.boss ? ' boss' : ''));
+      b.setAttribute('aria-label', open ? `Level ${i + 1}, ${lv.name}, ${got} of 3 stars${lv.boss ? ', guardian' : ''}` : `Level ${i + 1}, locked`);
+      const stars = el('span', 'stars');
+      if (open) for (let s = 0; s < 3; s++) { const st = icon('Star'); if (s < got) st.classList.add('on'); stars.append(st); } else stars.append(icon('Lock'));
+      b.append(el('b', '', String(i + 1)), stars);
+      b.addEventListener('click', () => {
+        Sound.wake();
+        if (open) { Sound.play('pop1', { vol: .4 }); start(i); } else { Sound.play('knock', { vol: .4 }); toast(`Earn ${STARS_TO_UNLOCK} stars in level ${i} first`); }
+      });
+      grid.append(b);
+    }
+    parts.push(head, grid);
+  });
+  $('levelList').replaceChildren(...parts);
+}
+// Bring the level to play next into view, and put the keyboard on it.
+function showNextLevel() {
+  const b = $('levelList').querySelector('.lv.next');
+  if (!b) return;
+  b.scrollIntoView({ block: 'center' }); b.focus({ preventScroll: true });
 }
 
 // Shop: five sections
@@ -391,6 +406,7 @@ function openPanel(name, parent = null) {
   G.panel = name; G.panelParent = parent; $('menu').hidden = true; $(name).hidden = false; $(name).scrollTop = 0;
   FILL[name]();
   if (G.panel === name) ($(name).querySelector('.back') || $('giftTake')).focus({ preventScroll: true });
+  if (name === 'levelPanel') showNextLevel();
 }
 // quiet: a swim is starting, so the menu stays away.
 function closePanel(quiet) {

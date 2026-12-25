@@ -118,7 +118,10 @@ const AWARDS = [
   { id: 'koi5', name: 'Own 5 koi', stat: 'koi', n: 5, pay: 80 },
   { id: 'koi8', name: 'Koi master', text: 'Own all 8 koi', stat: 'koi', n: 8, pay: 200 },
   { id: 'levels10', name: 'Finish 10 levels', stat: 'levelsDone', n: 10, pay: 60 },
-  { id: 'stars15', name: 'Perfect journey', text: 'Earn all 15 stars', stat: 'stars', n: 15, pay: 150 },
+  { id: 'levels50', name: 'Finish 50 levels', stat: 'levelsDone', n: 50, pay: 150 },
+  { id: 'stars15', name: 'Earn 15 stars', stat: 'stars', n: 15, pay: 60 },
+  { id: 'stars75', name: 'Earn 75 stars', stat: 'stars', n: 75, pay: 150 },
+  { id: 'stars150', name: 'Perfect journey', text: 'Earn all 150 stars', stat: 'stars', n: 150, pay: 400 },
   { id: 'afloat2', name: 'Stay afloat 2 minutes', stat: 'longest', n: 120, pay: 30 },
   { id: 'afloat5', name: 'Stay afloat 5 minutes', stat: 'longest', n: 300, pay: 100 },
   { id: 'score100', name: 'Score 100', text: 'Score 100 in an endless swim', stat: 'best', n: 100, pay: 40 },
@@ -133,10 +136,17 @@ const AWARDS = [
 const LOGIN = [10, 15, 20, 25, 30, 40, 60];                 // lotus on day 1 to 7; day 7 also gives a free Lucky Lotus Chest
 
 // ---------- Levels ----------
-/* look     which scenery it has (a number from SEASONS in game.js)
-   pads     hops to the lantern gate at the end
-   speed    how fast the koi circles        ring   size of the pads
-   gap      distance between pads           timer  seconds before a pad sinks (0 = never)
+/* ---------- Levels: five ponds with ten levels each ----------
+   A pond sets the scenery and its kind of danger. Inside a pond the levels grow harder, and every pond
+   starts a little gentler than the one before it ended, so a new danger can be learned in peace.
+   The last level of each pond after the first is guarded by a dragon.
+
+   What a level is made of (all worked out below from the pond and the level's number):
+   pads     how many pads to the lantern gate
+   speed    how fast the koi circles (pixels a second)
+   ring     how wide the circle is: smaller is harder
+   gap      how far apart the pads are
+   timer    seconds a pad stays up once the koi is on it (0 = it never sinks)
    mix      how often things appear, from 0 (never) to 1 (every pad): turtle, whirl, sway, frog,
             flower, bloom (lotus in the water), item (power-up), gold, rock, log
    dark     only the water near the koi can be seen
@@ -146,23 +156,60 @@ const LOGIN = [10, 15, 20, 25, 30, 40, 60];                 // lotus on day 1 to
    two, three   what the second and third star ask for
    first    lotus for finishing it the first time
    An endless swim is not a level and has no entry here. */
-const LEVELS = [
-  { name: 'Sakura Garden', grade: 'Easy', look: 5, pads: 14, speed: 142, ring: 72, gap: 188, timer: 0, first: 30,
-    about: 'Cherry petals on calm water.',
-    mix: { bloom: .8, rock: .25, item: .3, itemGap: 5 }, two: ['lotus', 4], three: ['smooth', 3] },
-  { name: 'Moonlight Lake', grade: 'Medium', look: 6, pads: 18, speed: 160, ring: 68, gap: 196, timer: 8, dark: true, first: 50,
-    about: 'Dark water. Pads that drift and turtles that wander.',
-    mix: { turtle: .3, sway: .5, bloom: .6 }, two: ['lotus', 4], three: ['lotus', 7] },
-  { name: 'Autumn River', grade: 'Medium to hard', look: 3, pads: 20, speed: 170, ring: 66, gap: 202, timer: 6.5, current: 110, first: 80,
-    about: 'A current pulls you sideways, and logs float across.',
-    mix: { log: .55, rock: .2, bloom: .6 }, two: ['lotus', 5], three: ['lotus', 9] },
-  { name: 'Frozen Waters', grade: 'Hard', look: 4, pads: 22, speed: 172, ring: 66, gap: 202, timer: 3.4, slip: true, first: 120,
-    about: 'Slippery ice that cracks fast, and drifting ice floes.',
-    mix: { ice: true, rock: .45, bloom: .6 }, two: ['lotus', 5], three: ['smooth', 6] },
-  { name: 'Dragon Temple', grade: 'Expert', look: 7, pads: 30, speed: 186, ring: 64, gap: 208, timer: 5, boss: 5, first: 200,
-    about: 'Golden water, every danger, and a guardian at the gate.',
-    mix: { whirl: .14, rock: .3, log: .25, turtle: .12, gold: .35, bloom: .55 }, two: ['lotus', 6], three: ['boss', 1] },
+const LEVELS_PER_POND = 10;
+const PONDS = [
+  { name: 'Sakura Garden', grade: 'Easy', look: 5, about: 'Cherry petals on calm water. Rocks come later.' },
+  { name: 'Moonlight Lake', grade: 'Medium', look: 6, dark: true, about: 'Dark water. Pads that drift and turtles that wander.' },
+  { name: 'Autumn River', grade: 'Medium to hard', look: 3, about: 'A current pulls you sideways, and logs float across.' },
+  { name: 'Frozen Waters', grade: 'Hard', look: 4, slip: true, about: 'Slippery ice that cracks fast, and drifting ice floes.' },
+  { name: 'Dragon Temple', grade: 'Expert', look: 7, about: 'Golden water, every danger, and a guardian at the last gate.' },
 ];
+const LEVEL_RANGE = {                                       // from the very first level to the very last
+  pads: [10, 24], finale: 4,                                // the last level of a pond is this many pads longer
+  speed: [138, 186], ring: [73, 64], gap: [186, 208],
+  first: [15, 120],                                         // lotus for a first finish
+  ease: [3, 1.5],                                           // the first two levels of a new pond are this many levels easier
+  lotusTwo: .3, lotusThree: .6, smooth: .18,               // star goals, as a share of what the level holds
+};
+const GUARDIANS = [0, 3, 3, 4, 5];                          // pearls that calm the guardian of each pond (0 = no guardian)
+// Which of several possible layouts each level uses. Every layout was played many times by an automatic
+// player, and the one whose difficulty best fits the level's place in the game was kept.
+const LEVEL_LAYOUTS = [
+  1, 0, 0, 1, 0, 1, 1, 0, 1, 1,   // Sakura Garden
+  1, 1, 1, 1, 4, 0, 0, 5, 4, 3,   // Moonlight Lake
+  3, 2, 3, 7, 6, 2, 7, 0, 6, 4,   // Autumn River
+  2, 3, 6, 1, 0, 0, 2, 7, 1, 3,   // Frozen Waters
+  0, 3, 6, 4, 6, 5, 5, 3, 3, 0,   // Dragon Temple
+];
+const LEVELS = [];
+for (let w = 0; w < PONDS.length; w++) for (let k = 0; k < LEVELS_PER_POND; k++) {
+  const pond = PONDS[w], n = LEVELS.length, last = PONDS.length * LEVELS_PER_POND - 1, R = LEVEL_RANGE;
+  const t = k / (LEVELS_PER_POND - 1);                      // 0 at the first level of this pond, 1 at its last
+  const g = Math.max(0, n - (w && k < R.ease.length ? R.ease[k] : 0)) / last;   // 0 at level 1, 1 at level 50
+  const pondwise = (a, b) => a + (b - a) * t, overall = ([a, b]) => a + (b - a) * g;
+  const mix = [
+    { bloom: .8, item: .3, itemGap: 5, rock: Math.max(0, pondwise(-.1, .35)), sway: k >= 6 ? .25 : 0 },
+    { bloom: .6, turtle: pondwise(.12, .34), sway: pondwise(.25, .55), rock: k >= 5 ? .15 : 0 },
+    { bloom: .6, log: pondwise(.22, .5), rock: pondwise(.08, .22), turtle: k >= 6 ? .12 : 0 },
+    { bloom: .6, ice: true, rock: pondwise(.22, .42), sway: k >= 4 ? pondwise(0, .3) : 0 },
+    { bloom: .55, whirl: pondwise(.08, .18), rock: pondwise(.2, .38), log: pondwise(.18, .34), turtle: .14, gold: .35 },
+  ][w];
+  const timer = [k < 4 ? 0 : 9, pondwise(8.5, 7), pondwise(7, 6), pondwise(4.6, 3.8), pondwise(5.2, 4.4)][w];
+  const boss = k === LEVELS_PER_POND - 1 ? GUARDIANS[w] : 0;
+  const pads = Math.round(overall(R.pads)) + (k === LEVELS_PER_POND - 1 ? R.finale : 0);
+  const lotus = share => Math.max(2, Math.round(pads * mix.bloom * share));
+  const three = boss ? ['boss', 1]
+    : k % 3 === 0 ? ['smooth', Math.max(2, Math.round(pads * R.smooth))]
+      : k % 3 === 1 ? ['lotus', lotus(R.lotusThree)]
+        : w === 2 ? ['clean', 1] : w === 4 ? ['gold', 1] : ['smooth', Math.max(2, Math.round(pads * R.smooth))];
+  LEVELS.push({
+    name: `${pond.name} ${k + 1}`, pond: w, look: pond.look, dark: !!pond.dark, slip: !!pond.slip,
+    pads, speed: Math.round(overall(R.speed)), ring: Math.round(overall(R.ring)), gap: Math.round(overall(R.gap)),
+    timer: Math.round(timer * 10) / 10, current: w === 2 ? Math.round(pondwise(50, 110)) : 0, boss, mix,
+    two: ['lotus', lotus(R.lotusTwo)], three, first: 5 * Math.round(overall(R.first) / 5),
+    layout: LEVEL_LAYOUTS[n] || 0,
+  });
+}
 const STAR_PAY = 10;                                        // lotus for each star earned for the first time
 const STARS_TO_UNLOCK = 2;                                  // stars needed in a level before the next one opens
 const GOALS = {
