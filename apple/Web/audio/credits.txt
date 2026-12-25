@@ -1,0 +1,22 @@
+Koi Swirl sound credits
+
+Every sound in this game is a recording of a real instrument or a real place.
+All of them were released by their makers under Creative Commons Zero (CC0 1.0,
+public domain), so they may be used in a commercial game without credit.
+They are credited here anyway.
+
+zither.mp3, harp.mp3, bells.mp3
+  Dan tranh (Vietnamese zither), folk harp, hand chimes, bell tree, gong and
+  Nepalese hand bell from the Versilian Community Sample Library (VCSL)
+  by Versilian Studios LLC. CC0 1.0.
+  https://github.com/sgossner/VCSL
+
+water.mp3, bg_birds.mp3, bg_stream.mp3, bg_rain.mp3, bg_crickets.mp3, bg_wind.mp3
+  Splashes, bubbles, frogs, birdsong, stream, rain, crickets and wind:
+  recordings by OpenGameArt.org authors, released as CC0 1.0, collected in the
+  "game-sound-effects" package.
+  Wood block and claves (rock knocks): VCSL, as above.
+  Water drips and bubble pops: SFX Kit by Wyzowl, CC0 1.0, from the
+  "@fastmotion/sfx" package.
+
+The recordings were trimmed, tuned, levelled and joined into these files.

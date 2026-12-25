@@ -1,0 +1,22 @@
+/* Only in the iPhone and iPad app: keep clear of the camera cut-out, the round corners and the home bar. */
+#hud{top:max(18px,3vh,calc(env(safe-area-inset-top) + 6px))}
+#toast{top:max(10px,calc(env(safe-area-inset-top) + 4px))}
+#ability{right:max(16px,calc(env(safe-area-inset-right) + 8px));bottom:max(18px,calc(env(safe-area-inset-bottom) + 6px))}
+#hint{bottom:calc(max(9vh,118px) + env(safe-area-inset-bottom)/2)}
+.screen{padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right));padding-bottom:max(20px,calc(env(safe-area-inset-bottom) + 8px))}
+.screen:not(.panel){padding-top:max(64px,10vh,calc(env(safe-area-inset-top) + 24px))}
+.panel{padding-top:max(56px,7vh,calc(env(safe-area-inset-top) + 14px));-webkit-overflow-scrolling:touch}
+*{-webkit-touch-callout:none}
+@media(max-height:480px){
+  .screen:not(.panel){padding-top:22px}.panel{padding-top:14px}
+  #hud{top:10px}
+  #hint{bottom:max(14px,env(safe-area-inset-bottom))}
+}
+@media(max-height:480px) and (max-width:559px){#hint{bottom:100px}}
+/* On an iPad the menus would otherwise look lost on the big screen. */
+@media(min-width:700px) and (min-height:700px){
+  .row{max-width:520px}.tile{min-height:78px;font-size:16px}.tile .ic{width:32px;height:32px}
+  .list{max-width:560px}.line b{font-size:22px}.line small,.note{font-size:16px}
+  #hud{transform:translateX(-50%) scale(1.2);transform-origin:top center}
+  #ability .dial{width:88px;height:88px}#ability .dial b{width:70px;height:70px;font-size:24px}#ability{font-size:16px}
+}
