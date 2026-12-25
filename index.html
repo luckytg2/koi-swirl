@@ -19,16 +19,32 @@
   <symbol id="iKoi" viewBox="0 0 24 24"><path d="M2 12c3-5.5 10-6.5 14-3l5-3.5v13L16 15c-4 3.5-11 2.5-14-3zm5.5-1.8a1.3 1.3 0 100 2.6 1.3 1.3 0 000-2.6z" fill-rule="evenodd"/></symbol>
   <symbol id="iList" viewBox="0 0 24 24"><path d="M3 6.5l2 2 3.5-4M3 12.5l2 2 3.5-4M3 18.5l2 2 3.5-4M12 6.5h9M12 12.5h9M12 18.5h9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="iGear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="4" stroke-dasharray="3.14 3.14"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="currentColor" stroke-width="3"/></symbol>
+  <symbol id="iStar" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.2 6.8.8-5 4.6 1.3 6.7-6-3.4-6 3.4 1.3-6.7-5-4.6 6.8-.8z"/></symbol>
+  <symbol id="iCup" viewBox="0 0 24 24"><path d="M7 3h10v2h3.5v3a4 4 0 01-4.2 4A5 5 0 0113.2 14.8V18H16v2.5H8V18h2.8v-3.2A5 5 0 017.7 12 4 4 0 013.5 8V5H7zm0 4H5.5v1A2 2 0 007 9.8zm10 0v2.8A2 2 0 0018.5 8V7z" fill-rule="evenodd"/></symbol>
+  <symbol id="iBolt" viewBox="0 0 24 24"><path d="M13.5 2L5 13.5h5.5L9.5 22 19 9.5h-5.5z"/></symbol>
+  <symbol id="iCheck" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5 10-11" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="iLock" viewBox="0 0 24 24"><path d="M7 10V7.5a5 5 0 0110 0V10h1.5v11h-13V10zm2.5 0h5V7.5a2.5 2.5 0 00-5 0z" fill-rule="evenodd"/></symbol>
 </svg>
-<svg id="lotusIcon" class="ic" aria-hidden="true"><use href="#iLotus"/></svg>
+<svg id="iconLotus" class="ic stash" aria-hidden="true"><use href="#iLotus"/></svg>
+<svg id="iconStar" class="ic stash" aria-hidden="true"><use href="#iStar"/></svg>
+<svg id="iconLock" class="ic stash" aria-hidden="true"><use href="#iLock"/></svg>
+<svg id="iconCheck" class="ic stash" aria-hidden="true"><use href="#iCheck"/></svg>
+<svg id="iconBolt" class="ic stash" aria-hidden="true"><use href="#iBolt"/></svg>
 
 <div id="hud" hidden>
   <div id="score">0</div>
   <div id="pearl" role="img" aria-label="Dragon power"><i id="pearlFill"></i></div>
-  <div id="purseBox" aria-label="Lotus"><svg class="ic" aria-hidden="true"><use href="#iLotus"/></svg><span id="purse">0</span></div>
+  <div class="chips">
+    <div id="purseBox" aria-label="Lotus"><svg class="ic" aria-hidden="true"><use href="#iLotus"/></svg><span id="purse">0</span></div>
+    <div id="progress" hidden></div>
+    <div id="combo" hidden></div>
+  </div>
 </div>
 <p id="banner"></p>
 <p id="hint"></p>
+<!-- The koi's special ability. The ring shows how long it lasts, then how long until it is ready again. -->
+<button id="ability" tabindex="-1" hidden><span class="dial"><b id="abilityTime">Use</b></span><span id="abilityName"></span></button>
+<p id="toast" role="status" hidden><span id="toastText"></span><b id="toastExtra"></b></p>
 
 <section id="menu" class="screen" data-kind="title">
   <canvas id="logo" width="300" height="220" hidden></canvas>
@@ -38,33 +54,71 @@
   <div class="acts">
   <button id="revive" class="main second" hidden>Second chance <svg class="ic" aria-hidden="true"><use href="#iLotus"/></svg><span id="reviveCost">20</span></button>
   <button id="play" class="main" hidden>Play</button>
+  <button id="levels" class="main third" hidden>Levels <svg class="ic" aria-hidden="true"><use href="#iStar"/></svg><span id="levelsCount">0 of 15</span></button>
   </div>
   <div id="more" class="row" hidden>
     <button id="openKoi" class="tile"><svg class="ic" aria-hidden="true"><use href="#iKoi"/></svg>Koi</button>
-    <button id="openMissions" class="tile"><svg class="ic" aria-hidden="true"><use href="#iList"/></svg>Missions</button>
     <button id="openShop" class="tile"><svg class="ic" aria-hidden="true"><use href="#iLotus"/></svg>Shop</button>
+    <button id="openMissions" class="tile"><svg class="ic" aria-hidden="true"><use href="#iList"/></svg>Missions</button>
+    <button id="openAwards" class="tile"><svg class="ic" aria-hidden="true"><use href="#iCup"/></svg>Awards</button>
     <button id="openSettings" class="tile"><svg class="ic" aria-hidden="true"><use href="#iGear"/></svg>Settings</button>
   </div>
   <p id="goal"></p>
 </section>
 
-<section id="koiPanel" class="screen panel" hidden>
-  <h2>Your koi</h2>
-  <div id="koiGrid"></div>
-  <button class="back">Back</button>
-</section>
-
-<section id="missionPanel" class="screen panel" hidden>
-  <h2>Missions</h2>
-  <p class="note">Finish a mission to earn lotus. A new one takes its place on your next swim.</p>
-  <div id="missionList" class="list"></div>
+<section id="levelPanel" class="screen panel" hidden>
+  <h2>Levels</h2>
+  <p id="levelNote" class="note"></p>
+  <div id="levelList" class="list"></div>
   <button class="back">Back</button>
 </section>
 
 <section id="shopPanel" class="screen panel" hidden>
   <h2>Shop</h2>
-  <p class="note">You have <svg class="ic" aria-hidden="true"><use href="#iLotus"/></svg><b id="shopPurse">0</b> lotus to spend.</p>
+  <p class="note">You have <svg class="ic" aria-hidden="true"><use href="#iLotus"/></svg><b id="shopPurse">0</b> lotus.</p>
+  <div id="shopTabs" class="tabs" role="tablist"></div>
   <div id="shopList" class="list"></div>
+  <button class="back">Back</button>
+</section>
+
+<section id="koiDetail" class="screen panel" hidden>
+  <canvas id="koiView" width="440" height="300"></canvas>
+  <h2 id="koiName"></h2>
+  <p id="koiRarity" class="rarity"></p>
+  <p id="koiAbout" class="note"></p>
+  <div class="line ability"><div class="grow"><b id="koiAbility"></b><small id="koiDoes"></small><small id="koiTimes"></small></div></div>
+  <button id="koiAct" class="main"></button>
+  <button class="back">Back</button>
+</section>
+
+<section id="missionPanel" class="screen panel" hidden>
+  <h2>Daily missions</h2>
+  <p class="note">New missions in <b id="missionClock"></b></p>
+  <div id="missionList" class="list"></div>
+  <button class="back">Back</button>
+</section>
+
+<section id="awardPanel" class="screen panel" hidden>
+  <h2>Awards</h2>
+  <div id="statGrid"></div>
+  <p id="awardNote" class="note"></p>
+  <div id="awardList" class="list"></div>
+  <button class="back">Back</button>
+</section>
+
+<section id="giftPanel" class="screen panel" hidden>
+  <h2>Daily reward</h2>
+  <p id="giftNote" class="note"></p>
+  <div id="giftDays"></div>
+  <button id="giftTake" class="main">Collect</button>
+</section>
+
+<section id="chestPanel" class="screen panel" hidden>
+  <h2>Lucky Lotus Chest</h2>
+  <p class="note">One random style for your koi. If you already own it, you get <b id="chestBack"></b> lotus back. You have <svg class="ic" aria-hidden="true"><use href="#iLotus"/></svg><b id="chestPurse">0</b> lotus.</p>
+  <div id="chestPrize" class="line prize" hidden><div class="grow"><b id="prizeName"></b><small id="prizeNote"></small></div><span id="prizeTier" class="pay"></span></div>
+  <button id="chestOpen" class="main"></button>
+  <div id="chestRates" class="list"></div>
   <button class="back">Back</button>
 </section>
 
@@ -77,6 +131,7 @@
 </section>
 
 <script src="js/sounds.js"></script>
+<script src="js/config.js"></script>
 <script src="js/platform.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/water.js"></script>

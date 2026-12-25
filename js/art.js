@@ -9,23 +9,16 @@ const disc = (g, x, y, r) => { g.beginPath(); g.arc(x, y, r, 0, TAU); };
 
 // ---------- The koi you can collect. `goal` decides when each one is unlocked. ----------
 const RED = '#e8431a', INK = '#1d1b22', CREAM = '#fff8ec';
+// How each koi looks. Prices, rarity and abilities are in config.js.
 const KOI = [
-  { id: 'kohaku', name: 'Kohaku', base: CREAM, fin: '#ffd9c2', spots: [[1, 3, 7, RED], [4, -3, 9, RED], [5, 4, 7, RED], [8, 0, 7, RED], [10, -2, 4.5, RED]],
-    goal: 'Your first koi', done: () => true },
-  { id: 'ogon', name: 'Ogon', base: '#ffc93c', fin: '#ffe9a6', shine: '#fff3c4', spots: [],
-    goal: 'Score 30 in one swim', done: s => s.best >= 30, progress: s => [s.best, 30] },
-  { id: 'tancho', name: 'Tancho', base: '#ffffff', fin: '#f1f4f8', spots: [[1, 0, 6.2, '#e3262c']],
-    goal: 'Collect 40 lotus flowers', done: s => s.lotus >= 40, progress: s => [s.lotus, 40] },
-  { id: 'asagi', name: 'Asagi', base: '#7d9ec4', fin: '#e8603a', net: '#48689a', spots: [[0, 6.5, 4.5, '#e8603a'], [0, -6.5, 4.5, '#e8603a']],
-    goal: 'Reach the rainy season', done: s => s.season >= 2 },
-  { id: 'showa', name: 'Showa', base: CREAM, fin: '#3a3640', spots: [[1, 3, 7, RED], [5, -2, 9, RED], [9, 1, 6, RED], [2.5, -5, 6, INK], [7, 5, 7, INK], [0, 4, 3.6, INK], [11, -1, 4, INK]],
-    goal: 'Land 5 smooth hops in a row', done: s => s.combo >= 5, progress: s => [s.combo, 5] },
-  { id: 'utsuri', name: 'Utsuri', base: '#f6f6f2', fin: '#55525c', spots: [[0.5, -4, 5, INK], [3, 4, 8, INK], [6, -4, 8, INK], [9, 3, 6, INK], [11.5, 0, 4, INK]],
-    goal: 'Become a dragon 5 times', done: s => s.dragons >= 5, progress: s => [s.dragons, 5] },
-  { id: 'ginrin', name: 'Ginrin', base: '#eef3f7', fin: '#ffffff', glitter: true, spots: [[4, 0, 8, '#f6a23c'], [8, 2, 5, '#f6a23c']],
-    goal: 'Score 100 in one swim', done: s => s.best >= 100, progress: s => [s.best, 100] },
-  { id: 'moon', name: 'Moon koi', base: '#dff3ff', fin: '#bfe6ff', glow: '#9fdcff', spots: [[3, -2, 7, '#8fc9f2'], [7, 3, 6, '#8fc9f2']],
-    goal: 'Reach the winter night', done: s => s.season >= 4 },
+  { id: 'kohaku', name: 'Kohaku', base: CREAM, fin: '#ffd9c2', spots: [[1, 3, 7, RED], [4, -3, 9, RED], [5, 4, 7, RED], [8, 0, 7, RED], [10, -2, 4.5, RED]] },
+  { id: 'ogon', name: 'Ogon', base: '#ffc93c', fin: '#ffe9a6', shine: '#fff3c4', spots: [] },
+  { id: 'tancho', name: 'Tancho', base: '#ffffff', fin: '#f1f4f8', spots: [[1, 0, 6.2, '#e3262c']] },
+  { id: 'asagi', name: 'Asagi', base: '#7d9ec4', fin: '#e8603a', net: '#48689a', spots: [[0, 6.5, 4.5, '#e8603a'], [0, -6.5, 4.5, '#e8603a']] },
+  { id: 'showa', name: 'Showa', base: CREAM, fin: '#3a3640', spots: [[1, 3, 7, RED], [5, -2, 9, RED], [9, 1, 6, RED], [2.5, -5, 6, INK], [7, 5, 7, INK], [0, 4, 3.6, INK], [11, -1, 4, INK]] },
+  { id: 'utsuri', name: 'Utsuri', base: '#f6f6f2', fin: '#55525c', spots: [[0.5, -4, 5, INK], [3, 4, 8, INK], [6, -4, 8, INK], [9, 3, 6, INK], [11.5, 0, 4, INK]] },
+  { id: 'ginrin', name: 'Ginrin', base: '#eef3f7', fin: '#ffffff', glitter: true, spots: [[4, 0, 8, '#f6a23c'], [8, 2, 5, '#f6a23c']] },
+  { id: 'moon', name: 'Moon koi', base: '#dff3ff', fin: '#bfe6ff', glow: '#9fdcff', spots: [[3, -2, 7, '#8fc9f2'], [7, 3, 6, '#8fc9f2']] },
 ];
 const koiById = id => KOI.find(k => k.id === id) || KOI[0];
 
@@ -124,28 +117,31 @@ function drawKoi(g, pts, kind, time, alpha = 1) {
   g.restore();
 }
 
-function drawDragon(g, pts, time, alpha = 1) {
+// skin: the colours. The koi's own dragon is gold; the temple guardian is jade.
+const DRAGON_SKIN = { glow: '255,214,90', legs: '#e9982a', flame: '#ff7a2f', body: ['#ffd75a', '#f0a927'], scale: 'rgba(196,112,16,.6)', mane: '#ff8a3a' };
+const GUARDIAN_SKIN = { glow: '110,255,190', legs: '#2c9c74', flame: '#b8ffd9', body: ['#74e0a8', '#1f8a66'], scale: 'rgba(8,80,60,.6)', mane: '#e8fff2' };
+function drawDragon(g, pts, time, alpha = 1, skin = DRAGON_SKIN) {
   const h = pts[0], n = pts.length;
   g.save(); g.globalAlpha = alpha; g.lineJoin = 'round'; g.lineCap = 'round';
   // Golden glow.
   for (let i = 0; i < n; i += 5) {
     const p = pts[i], halo = g.createRadialGradient(p.x, p.y, 2, p.x, p.y, 44);
-    halo.addColorStop(0, 'rgba(255,214,90,.34)'); halo.addColorStop(1, 'rgba(255,214,90,0)');
+    halo.addColorStop(0, `rgba(${skin.glow},.34)`); halo.addColorStop(1, `rgba(${skin.glow},0)`);
     g.fillStyle = halo; disc(g, p.x, p.y, 44); g.fill();
   }
   // Little legs and the flame at the tail.
-  g.fillStyle = '#e9982a';
+  g.fillStyle = skin.legs;
   for (const i of [7, 20]) for (const k of [-1, 1]) fin(g, pts[i], (2.2 + Math.sin(time * 10 + i) * .3) * k, 17, 6 * k);
-  g.fillStyle = '#ff7a2f';
+  g.fillStyle = skin.flame;
   const end = pts[n - 1];
   for (const k of [-.5, 0, .5]) fin(g, end, Math.PI + k + Math.sin(time * 12) * .2, 24 - Math.abs(k) * 12, 5);
   // Body with a red crest down the back.
   bodyPath(g, pts, dragonGirth);
   const m = pts[Math.floor(n / 2)], gold = g.createLinearGradient(h.x, h.y, m.x, m.y);
-  gold.addColorStop(0, '#ffd75a'); gold.addColorStop(1, '#f0a927');
+  gold.addColorStop(0, skin.body[0]); gold.addColorStop(1, skin.body[1]);
   g.fillStyle = gold; g.fill();
   g.save(); g.clip();
-  g.strokeStyle = 'rgba(196,112,16,.6)'; g.lineWidth = 1.1;
+  g.strokeStyle = skin.scale; g.lineWidth = 1.1;
   for (let i = 3; i < n - 2; i++) for (const k of [-.5, .5]) {
     const p = pts[i]; g.beginPath();
     g.arc(p.x - Math.sin(p.a) * dragonGirth(i) * k, p.y + Math.cos(p.a) * dragonGirth(i) * k, 3.2, p.a - 1.2, p.a + 1.2); g.stroke();
@@ -161,7 +157,7 @@ function drawDragon(g, pts, time, alpha = 1) {
     g.fill();
   }
   // Head: mane, horns, whiskers, eyes.
-  g.fillStyle = '#ff8a3a';
+  g.fillStyle = skin.mane;
   for (const k of [-1, 1]) for (const a of [2.2, 2.6, 3.0]) fin(g, pts[1], a * k, 19, 5 * k);
   g.strokeStyle = '#fff1c2'; g.lineWidth = 2.4;
   for (const k of [-1, 1]) {
@@ -207,6 +203,9 @@ const LEAF = [
   ['#1f7a5a', '#35a377', '#62c796', 'rgba(14,80,62,.55)'],
   ['#8a7a22', '#c2a531', '#e3c956', 'rgba(110,84,20,.55)'],
   ['#3b7f6a', '#5ea78e', '#8fcab3', 'rgba(30,84,70,.5)'],
+  ['#3c9a52', '#68c160', '#a0e07c', 'rgba(34,110,56,.55)'],   // Sakura garden
+  ['#1b5f5c', '#2c8a80', '#58b5a6', 'rgba(10,62,66,.6)'],     // Moonlight lake
+  ['#1c7a50', '#2ea566', '#66cf8c', 'rgba(170,130,30,.65)'],  // Dragon temple
 ];
 function drawPadShadow(g, p) {
   if (p.sink >= 1) return;
@@ -315,6 +314,14 @@ function drawFloater(g, f, time) {
     const glow = .55 + .45 * Math.sin(time * 3 + f.seed * 9), halo = g.createRadialGradient(0, 0, 0, 0, 0, f.size * 2.4);
     halo.addColorStop(0, `rgba(255,244,150,${.9 * glow})`); halo.addColorStop(1, 'rgba(255,244,150,0)');
     g.fillStyle = halo; disc(g, 0, 0, f.size * 2.4); g.fill();
+  } else if (f.kind === 'lantern') {
+    g.rotate(-f.turn);
+    const flick = .8 + .2 * Math.sin(time * 5 + f.seed * 7), halo = g.createRadialGradient(0, 0, 2, 0, 0, 34);
+    halo.addColorStop(0, `rgba(255,190,90,${.55 * flick})`); halo.addColorStop(1, 'rgba(255,190,90,0)');
+    g.fillStyle = halo; disc(g, 0, 0, 34); g.fill();
+    g.fillStyle = '#6a3b1c'; g.fillRect(-9, -9, 18, 18);
+    g.fillStyle = '#ffd98a'; g.fillRect(-7, -7, 14, 14);
+    g.fillStyle = '#fff6d8'; disc(g, 0, 0, 3.5 * flick); g.fill();
   } else if (f.kind === 'dragonfly') {
     const beat = Math.sin(time * 60 + f.seed) * .25;
     g.fillStyle = 'rgba(220,245,255,.55)';
@@ -360,6 +367,12 @@ function drawRock(g, k, time) {
   const shape = s => { g.beginPath(); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU, rr = k.r * s * (.9 + .2 * Math.sin(k.seed * 20 + i * 2.4)); g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } g.closePath(); };
   g.strokeStyle = 'rgba(245,253,255,.75)'; g.lineWidth = 3; g.lineCap = 'round';   // water breaking around it
   for (let i = 0; i < 3; i++) { const a = k.seed * 9 + i * 2.1 + Math.sin(time * 1.3 + i) * .25; g.beginPath(); g.arc(0, 0, k.r * 1.28 + Math.sin(time * 2 + i * 2) * 1.5, a, a + .9); g.stroke(); }
+  if (k.ice) {                                            // an ice floe
+    g.lineJoin = 'round'; g.lineWidth = 3; g.strokeStyle = '#7fb4d8';
+    shape(1); g.stroke(); g.fillStyle = '#cfeaf8'; g.fill();
+    g.save(); g.translate(-k.r * .1, -k.r * .14); shape(.7); g.fillStyle = '#f4fbff'; g.fill(); g.restore();
+    g.restore(); return;
+  }
   g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = '#2c3339';
   shape(1); g.stroke(); g.fillStyle = '#4d565e'; g.fill();
   g.save(); g.translate(-k.r * .1, -k.r * .14); shape(.74); g.fillStyle = '#7d8891'; g.fill();
@@ -369,6 +382,35 @@ function drawRock(g, k, time) {
   g.restore();
 }
 function drawRockShadow(g, k) { g.fillStyle = 'rgba(4,32,44,.34)'; disc(g, k.x + 8, k.y + 13, k.r * 1.15); g.fill(); }
+
+// A floating log, lying across the path.
+function drawLog(g, l) {
+  g.save(); g.translate(l.x, l.y); g.lineCap = 'round';
+  g.strokeStyle = 'rgba(245,253,255,.6)'; g.lineWidth = 2.5;
+  for (const k of [-1, 1]) { g.beginPath(); g.moveTo(-l.half + 6, k * (l.r + 5)); g.lineTo(l.half - 6, k * (l.r + 5)); g.stroke(); }
+  g.strokeStyle = '#3d2412'; g.lineWidth = l.r * 2 + 3; g.beginPath(); g.moveTo(-l.half + l.r, 0); g.lineTo(l.half - l.r, 0); g.stroke();
+  g.strokeStyle = '#8a5a2e'; g.lineWidth = l.r * 2 - 1; g.beginPath(); g.moveTo(-l.half + l.r, 0); g.lineTo(l.half - l.r, 0); g.stroke();
+  g.strokeStyle = '#a9743f'; g.lineWidth = l.r * .7; g.beginPath(); g.moveTo(-l.half + l.r + 4, -l.r * .35); g.lineTo(l.half - l.r - 8, -l.r * .35); g.stroke();
+  g.strokeStyle = 'rgba(61,36,18,.5)'; g.lineWidth = 1.5;
+  for (let x = -l.half + 22; x < l.half - 14; x += 19) { g.beginPath(); g.moveTo(x, l.r * .1); g.lineTo(x + 9, l.r * .1); g.stroke(); }
+  g.fillStyle = '#d9a86a'; g.strokeStyle = '#3d2412'; g.lineWidth = 2;
+  g.beginPath(); g.ellipse(l.half - l.r, 0, l.r * .5, l.r, 0, 0, TAU); g.fill(); g.stroke();
+  g.restore();
+}
+function drawLogShadow(g, l) {
+  g.strokeStyle = 'rgba(4,32,44,.32)'; g.lineWidth = l.r * 2 + 4; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(l.x - l.half + l.r + 8, l.y + 13); g.lineTo(l.x + l.half - l.r + 8, l.y + 13); g.stroke();
+}
+// A dragon pearl: what calms the temple guardian.
+function drawPearl(g, x, y, r, time) {
+  const halo = g.createRadialGradient(x, y, 2, x, y, r * 2.4), beat = .7 + .3 * Math.sin(time * 4);
+  halo.addColorStop(0, `rgba(160,255,215,${.6 * beat})`); halo.addColorStop(1, 'rgba(160,255,215,0)');
+  g.fillStyle = halo; disc(g, x, y, r * 2.4); g.fill();
+  const ball = g.createRadialGradient(x - r * .3, y - r * .35, r * .1, x, y, r);
+  ball.addColorStop(0, '#ffffff'); ball.addColorStop(.5, '#c9ffe9'); ball.addColorStop(1, '#3fbf90');
+  g.fillStyle = ball; disc(g, x, y, r); g.fill();
+  g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 1.5; disc(g, x, y, r); g.stroke();
+}
 
 // The Dragon Gate: two red posts in the pond with a rope of paper lanterns strung between them.
 function drawGate(g, y, wide, time) {
@@ -398,6 +440,24 @@ function drawGateShadow(g, y, wide) {
   g.fillStyle = 'rgba(4,32,44,.3)';
   for (const x of [-wide, wide]) { disc(g, x + 9, y + 15, 18); g.fill(); }
   for (let i = -3; i <= 3; i++) { const x = i * wide / 4; disc(g, x + 8, y + 16 * (1 - (x / wide) ** 2) + 22, i ? 9 : 12); g.fill(); }
+}
+
+// One five-pointed star.
+function starPath(g, x, y, r, turn = 0) {
+  g.beginPath();
+  for (let i = 0; i < 10; i++) { const a = turn - Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .46 : r; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
+  g.closePath();
+}
+// The stars earned in a level: three in a gentle arc, the earned ones gold.
+function drawStars(g, earned, size) {
+  const c = size / 2;
+  g.lineJoin = 'round';
+  [[-.58, .1, .26, -.2], [0, -.08, .33, 0], [.58, .1, .26, .2]].forEach(([x, y, r, turn], i) => {
+    starPath(g, c + x * c, c + y * c, r * c, turn);
+    g.lineWidth = size * .05; g.strokeStyle = i < earned ? '#b9720f' : 'rgba(6,47,60,.9)'; g.stroke();
+    g.fillStyle = i < earned ? '#ffd34d' : 'rgba(11,74,92,.9)'; g.fill();
+    if (i < earned) { starPath(g, c + x * c - r * c * .1, c + y * c - r * c * .12, r * c * .5, turn); g.fillStyle = '#fff0b0'; g.fill(); }
+  });
 }
 
 function drawMedal(g, m, size) {

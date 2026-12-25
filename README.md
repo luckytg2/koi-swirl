@@ -2,7 +2,7 @@
 
 A one-tap game. Your koi circles a lily pad. Tap to let it swim off and catch the next one.
 
-Collect lotus, grab power-ups, dodge whirlpools and rocks, pass the Dragon Gate, and unlock all eight koi.
+Play an endless swim or five levels with three stars each. Collect lotus, finish daily missions, buy eight koi with special abilities, and upgrade them in the shop.
 
 ## Play
 
@@ -15,9 +15,10 @@ Works with touch, mouse, or the Space key. Progress is kept in your browser.
 | File | What it is |
 | --- | --- |
 | `index.html`, `style.css` | the page and how the menus look |
+| `js/config.js` | every price, reward, duration and cooldown in one place |
 | `js/game.js` | the rules of the pond and how it is drawn |
-| `js/ui.js` | menus, results, koi collection, missions, shop, controls |
-| `js/meta.js` | upgrades, medals, missions, daily gift |
+| `js/ui.js` | menus and screens: levels, shop, koi details, missions, awards, chest, controls |
+| `js/meta.js` | lotus, buying, missions, achievements, daily reward, stars |
 | `js/art.js` | the koi, the dragon, the pads and everything that floats |
 | `js/water.js` | the moving water |
 | `js/audio.js`, `js/sounds.js` | sounds and music |
