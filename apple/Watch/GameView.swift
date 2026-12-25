@@ -28,7 +28,8 @@ struct GameView: View {
             .accessibilityAction { pond.tap() }
 
             switch pond.mode {
-            case .play: scoreboard
+            // The bar changes all the time while the koi is a dragon, so look at it a few times a second.
+            case .play: TimelineView(.periodic(from: .now, by: 0.2)) { _ in scoreboard }
             case .title: title
             case .hold: paused
             case .over: results

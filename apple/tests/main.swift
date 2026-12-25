@@ -59,6 +59,7 @@ for (name, error) in [("steady", 0.05), ("average", 0.1), ("shaky", 0.16)] {
 let lost = good.first { $0.mode == .over } ?? swim(seed: 9, error: 0.5, maxHops: 10000)
 check("a miss ends the swim", lost.mode == .over && !lost.canRestart)
 for _ in 0..<70 { lost.advance(1.0 / 60) }
+check("and offers a new one after a moment", lost.canRestart)
 lost.start()
 check("a new swim starts clean", lost.canRestart == false && lost.score == 0 && lost.hops == 0 && lost.mode == .play)
 exit(failed ? 1 : 0)

@@ -52,6 +52,8 @@ final class Pond: ObservableObject {
 
     @Published private(set) var mode = Mode.title
     @Published private(set) var score = 0
+    /// True a moment after a miss, so that a last tap does not start a new swim by accident.
+    @Published private(set) var canRestart = false
     private(set) var time = 0.0, camera = 0.0
     private(set) var pads: [Pad] = [], ripples: [Ripple] = [], words: [Word] = []
     private(set) var row = 0, hops = 0, lotus = 0, combo = 0, pearls = 0
@@ -72,8 +74,6 @@ final class Pond: ObservableObject {
 
     var season: Int { row / Tune.seasonLength % Self.seasons.count }
     var dragonShare: Double { dragon > 0 ? dragon / Tune.dragonTime : Double(pearls) / Double(Tune.pearls) }
-    /// A moment after a miss, so that a last tap does not start a new swim by accident.
-    var canRestart: Bool { overFor > 0.8 }
 
     // MARK: Start, pause and tap
 
@@ -90,7 +90,7 @@ final class Pond: ObservableObject {
     private func reset() {
         pads = []; ripples = []; words = []
         score = 0; row = 0; hops = 0; lotus = 0; combo = 0; pearls = 0; dragon = 0; shield = false; fade = 1
-        nextRow = 0; lastGold = 0; lastBubble = 0; last = Point(); note = 0; camera = 0; overFor = 0
+        nextRow = 0; lastGold = 0; lastBubble = 0; last = Point(); note = 0; camera = 0; overFor = 0; canRestart = false
         flying = false; angle = 2.4; radiusSpeed = 0; side = 1; swum = 0
         fill()
         current = pads[0].id; radius = pads[0].ring; pace = speed
@@ -174,7 +174,7 @@ final class Pond: ObservableObject {
         }
 
         if flying { swim(dt) } else if let i = index(current) { orbit(i, dt) }
-        if mode == .over { fade = max(0, fade - dt * 1.6); overFor += dt }
+        if mode == .over { fade = max(0, fade - dt * 1.6); overFor += dt; if overFor > 0.8, !canRestart { canRestart = true } }
         if mode == .play { collect() }
 
         // The body follows the head.
@@ -266,12 +266,12 @@ final class Pond: ObservableObject {
         ripples.append(Ripple(x: p.x, y: p.y, size: p.ring + 26, gold: smooth))
         let before = season
         arrive(i)
-        if season != before { say(Self.seasons[season], 0, p.y - 95) }
+        if season != before { say(Self.seasons[season], 0, p.y + 66) }
         onEvent(.hop(note: Self.tune[note % Self.tune.count], smooth: smooth))
         note += 1
         if pearls >= Tune.pearls, dragon <= 0 {
             dragon = Tune.dragonTime
-            say("Dragon! Tap fast", 0, p.y - 70)
+            say("Dragon! Tap fast", 0, p.y + 66)
             ripples.append(Ripple(x: koi.x, y: koi.y, size: 130, gold: true))
             onEvent(.dragon)
         }
@@ -283,7 +283,11 @@ final class Pond: ObservableObject {
     }
 
     private func add(_ points: Int) { score += points * (dragon > 0 ? 2 : 1) }
-    private func say(_ text: String, _ x: Double, _ y: Double) { words.append(Word(x: x, y: y, text: text)) }
+    private func say(_ text: String, _ x: Double, _ y: Double) {
+        var y = y
+        for w in words where abs(w.y - y) < 26 && w.age < 0.4 { y = w.y + 28 }     // keep two messages apart
+        words.append(Word(x: x, y: y, text: text))
+    }
 
     private func collect() {
         for i in pads.indices where ahead(pads[i]) {
