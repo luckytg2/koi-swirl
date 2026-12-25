@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Koi Swirl</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Koi Swirl: a one-tap game. Hop your koi from lily pad to lily pad.">
+<!-- Web copy: this stands in for the YouTube Playables SDK and keeps progress in the browser. -->
+<script src="js/web-save.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="water"></canvas>
+<canvas id="pond" aria-label="A koi circling lily pads in a pond"></canvas>
+
+<!-- Small pictures used on buttons. They are copied where needed. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="iLotus" viewBox="0 0 24 24"><path d="M12 3c3.2 3.4 3.2 9.6 0 14-3.2-4.4-3.2-10.6 0-14zM2.5 9c5 .2 8.4 3.2 9.5 8-5-.2-8.4-3.2-9.5-8zM21.5 9c-5 .2-8.4 3.2-9.5 8 5-.2 8.4-3.2 9.5-8zM5 19.5h14v2H5z"/></symbol>
+  <symbol id="iKoi" viewBox="0 0 24 24"><path d="M2 12c3-5.5 10-6.5 14-3l5-3.5v13L16 15c-4 3.5-11 2.5-14-3zm5.5-1.8a1.3 1.3 0 100 2.6 1.3 1.3 0 000-2.6z" fill-rule="evenodd"/></symbol>
+  <symbol id="iList" viewBox="0 0 24 24"><path d="M3 6.5l2 2 3.5-4M3 12.5l2 2 3.5-4M3 18.5l2 2 3.5-4M12 6.5h9M12 12.5h9M12 18.5h9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="iGear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="4" stroke-dasharray="3.14 3.14"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="currentColor" stroke-width="3"/></symbol>
+</svg>
+<svg id="lotusIcon" class="ic" aria-hidden="true"><use href="#iLotus"/></svg>
+
+<div id="hud" hidden>
+  <div id="score">0</div>
+  <div id="pearl" role="img" aria-label="Dragon power"><i id="pearlFill"></i></div>
+  <div id="purseBox" aria-label="Lotus"><svg class="ic" aria-hidden="true"><use href="#iLotus"/></svg><span id="purse">0</span></div>
+</div>
+<p id="banner"></p>
+<p id="hint"></p>
+
+<section id="menu" class="screen" data-kind="title">
+  <canvas id="logo" width="300" height="220" hidden></canvas>
+  <canvas id="medal" width="160" height="160" hidden></canvas>
+  <h1 id="heading">Koi Swirl</h1>
+  <p id="message">Loading…</p>
+  <div class="acts">
+  <button id="revive" class="main second" hidden>Second chance <svg class="ic" aria-hidden="true"><use href="#iLotus"/></svg><span id="reviveCost">20</span></button>
+  <button id="play" class="main" hidden>Play</button>
+  </div>
+  <div id="more" class="row" hidden>
+    <button id="openKoi" class="tile"><svg class="ic" aria-hidden="true"><use href="#iKoi"/></svg>Koi</button>
+    <button id="openMissions" class="tile"><svg class="ic" aria-hidden="true"><use href="#iList"/></svg>Missions</button>
+    <button id="openShop" class="tile"><svg class="ic" aria-hidden="true"><use href="#iLotus"/></svg>Shop</button>
+    <button id="openSettings" class="tile"><svg class="ic" aria-hidden="true"><use href="#iGear"/></svg>Settings</button>
+  </div>
+  <p id="goal"></p>
+</section>
+
+<section id="koiPanel" class="screen panel" hidden>
+  <h2>Your koi</h2>
+  <div id="koiGrid"></div>
+  <button class="back">Back</button>
+</section>
+
+<section id="missionPanel" class="screen panel" hidden>
+  <h2>Missions</h2>
+  <p class="note">Finish a mission to earn lotus. A new one takes its place on your next swim.</p>
+  <div id="missionList" class="list"></div>
+  <button class="back">Back</button>
+</section>
+
+<section id="shopPanel" class="screen panel" hidden>
+  <h2>Shop</h2>
+  <p class="note">You have <svg class="ic" aria-hidden="true"><use href="#iLotus"/></svg><b id="shopPurse">0</b> lotus to spend.</p>
+  <div id="shopList" class="list"></div>
+  <button class="back">Back</button>
+</section>
+
+<section id="settingsPanel" class="screen panel" hidden>
+  <h2>Settings</h2>
+  <button id="setMusic" class="switch" aria-pressed="true">Music <span>On</span></button>
+  <button id="setSounds" class="switch" aria-pressed="true">Sounds <span>On</span></button>
+  <button id="setBuzz" class="switch" aria-pressed="true">Vibration <span>On</span></button>
+  <button class="back">Back</button>
+</section>
+
+<script src="js/sounds.js"></script>
+<script src="js/platform.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/water.js"></script>
+<script src="js/art.js"></script>
+<script src="js/meta.js"></script>
+<script src="js/game.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
